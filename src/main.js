@@ -61,6 +61,7 @@ const S = {
   lastPoll: 0,
   smoothW: blankWeights(),
   smoothHead: new THREE.Quaternion(),
+  smoothLean: 0,
   targetHead: new THREE.Quaternion(),
   headOut: [0, 0, 0, 0],
   tmpTarget: {},
@@ -235,6 +236,9 @@ window.__litetuber = {
   smoothW: S.smoothW,
   get smoothHead() {
     return S.smoothHead;
+  },
+  get smoothLean() {
+    return S.smoothLean;
   },
   get micLevel() {
     return S.micLevel;

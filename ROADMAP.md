@@ -38,6 +38,10 @@ on bug reports and user needs.
 - Hidden-panel handle (0.6.0). Hiding the panel briefly shows a small **Panel** pill in the
   top-left; moving the pointer back to that corner reveals it again. Clicking it restores the panel,
   and `H` still works. The OBS viewer never shows the handle.
+- Body lean / follow (0.7.0). With **Follow left/right** on, the avatar slides with the user using
+  the translation already present in the MediaPipe face matrix. Sensitivity and an invert option live
+  in the Face tab; the offset is capped at 0.25 scene units and relayed to OBS with the rest of the
+  pose. No extra tracking model.
 
 ## Later
 

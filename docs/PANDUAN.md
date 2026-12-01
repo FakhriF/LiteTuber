@@ -80,7 +80,7 @@ on the server, so there is no need to upload it again.
 | Tab | Contents |
 |---|---|
 | **Avatar** | Choose/change the avatar, remove the saved avatar (the `✕` button). |
-| **Face** | Start the camera, calibrate, sensitivity, smoothing, mirror, invert X/Y/Z, tracking processor (GPU/CPU), and on/off for features (head, eyes, blink, expressions, idle, hair physics). |
+| **Face** | Start the camera, calibrate, sensitivity, smoothing, mirror, body lean (on/off, sensitivity, invert), invert X/Y/Z, tracking processor (GPU/CPU), and on/off for features (head, eyes, blink, expressions, idle, hair physics). |
 | **Mouth** | Start the mic, mouth movement source, mic sensitivity, mic level, mouth movement test, auto blink. |
 | **Display** | Background (transparent/green/blue/image), framing, zoom, exposure, FPS cap, render quality, auto quality, tracking rate, profiles, presets, and the **Copy URL for OBS** button. |
 
@@ -105,8 +105,9 @@ are not converted automatically; save one from the current state once.
 ### Settings presets
 
 A preset stores a combination of settings so you do not have to set everything again when switching
-looks. It contains: framing, zoom, exposure, sensitivity, smoothing, mirror, mouth source, mic gain,
-FPS cap, render quality, tracking rate, auto quality, and background choice.
+looks. It contains: framing, zoom, exposure, sensitivity, smoothing, mirror, body lean and its
+sensitivity, mouth source, mic gain, FPS cap, render quality, tracking rate, auto quality, and
+background choice.
 
 1. Set the panel the way you want it.
 2. In the **Display** tab, fill in **Preset name**, then click **Save**.
@@ -228,6 +229,11 @@ Adjust **Exposure** in the Display tab.
 **Head movement is reversed**
 Try **Invert X/Y/Z** under Advanced in the Face tab. For a camera that looks like a mirror, leave
 **Mirror** on.
+
+**Body lean slides the wrong way or too far**
+Turn **Follow left/right (body lean)** off, or enable **Invert lean** under Advanced. Lower **Lean
+sensitivity** if small movements push the avatar too far. Press **Calibrate** while sitting centred to
+set the neutral position. Lean is capped at 0.25 scene units so the avatar stays in frame.
 
 **The panel is in the OBS recording**
 Use the `http://127.0.0.1:8770/?ui=0` URL, not the panel URL.

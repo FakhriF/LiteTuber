@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
+import { clampLean } from "./lean.js";
 
 const _q1 = new THREE.Quaternion();
 const _q2 = new THREE.Quaternion();
@@ -88,6 +89,8 @@ export class VrmAvatar {
     this.bones = {};
     this.rest = {};
     this.available = {};
+    this.baseX = 0;
+    this.lean = 0;
     this.headY = 1.5;
     this.height = 1.6;
     this.topY = 1.6;
@@ -161,6 +164,7 @@ export class VrmAvatar {
     this.bottomY = _box.min.y;
     this.centerY = _center.y;
     this.root.position.x -= _center.x;
+    this.baseX = this.root.position.x;
     this.root.position.z -= _center.z;
     this.root.updateMatrixWorld(true);
 
@@ -202,7 +206,12 @@ export class VrmAvatar {
     this.setExpressions({});
   }
 
+  setLean(value) {
+    this.lean = clampLean(value);
+  }
+
   pose(t, headDelta, idleOn = true) {
+    this.root.position.x = this.baseX + this.lean;
     const b = this.bones;
     const breathe = idleOn ? Math.sin(t * 1.7) : 0;
     const sway = idleOn ? Math.sin(t * 0.41) : 0;
@@ -284,6 +293,8 @@ export class VrmAvatar {
     this.bones = {};
     this.rest = {};
     this.available = {};
+    this.baseX = 0;
+    this.lean = 0;
     this.hasModel = false;
   }
 }

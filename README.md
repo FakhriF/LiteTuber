@@ -62,6 +62,8 @@ After an update, right-click the OBS source and choose **Refresh**. The URL does
 
 - VRM 0.x and 1.0 avatars, loaded by drag and drop or the file picker.
 - Head, blink, expression, and eye direction tracking.
+- Optional left/right body follow: the VRM slides with you using the translation already present in
+  the face matrix. Adjustable sensitivity, mirrored like a selfie, no extra tracking model.
 - Mouth movement from the camera, the mic, or both.
 - Transparent, green, blue, or image background.
 - Head-and-shoulders, half-body, or full-body framing.
@@ -70,7 +72,7 @@ After an update, right-click the OBS source and choose **Refresh**. The URL does
   processor or a low tracking rate, the camera frame is scaled to 480×360 before the face model reads
   it. The rendered avatar keeps its full resolution.
 - Camera and mic recovery after a device disconnects or changes.
-- Settings presets: save a combination of framing, quality, and background under a name.
+- Settings presets: save a combination of framing, quality, face-follow, and background under a name.
 - Full profiles: save the avatar, background image, and settings together, then switch profiles
   without uploading again.
 - Preset export/import as JSON, to move presets to another browser or PC.

@@ -1,3 +1,5 @@
+import { clampLean } from "./lean.js";
+
 // Shared validation for the local pose relay. Both sides are on the same
 // machine, but a malformed message must never be broadcast to OBS viewers.
 export const POSE_KEYS = [
@@ -41,6 +43,12 @@ export function normalizePoseMessage(raw) {
     head = raw.head.map((n) => Math.round(n * 10000) / 10000);
   }
 
-  if (!Object.keys(w).length && !head) return null;
-  return { t: "pose", w, head };
+  let lean = null;
+  if (raw.lean !== undefined) {
+    if (typeof raw.lean !== "number" || !Number.isFinite(raw.lean)) return null;
+    lean = Math.round(clampLean(raw.lean) * 10000) / 10000;
+  }
+
+  if (!Object.keys(w).length && !head && lean === null) return null;
+  return { t: "pose", w, head, lean };
 }

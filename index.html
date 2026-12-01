@@ -64,6 +64,12 @@
             <output id="smoothOut"></output>
           </label>
           <label class="check"><input id="mirror" type="checkbox" checked /> Mirror (like a selfie)</label>
+          <label class="check"><input id="useLean" type="checkbox" /> Follow left/right (body lean)</label>
+          <label class="slider">
+            <span>Lean sensitivity</span>
+            <input id="leanSens" type="range" min="0.2" max="3" step="0.05" />
+            <output id="leanSensOut"></output>
+          </label>
 
           <details class="adv">
             <summary>Advanced</summary>
@@ -71,6 +77,7 @@
               <label class="check"><input id="invX" type="checkbox" /> Invert X</label>
               <label class="check"><input id="invY" type="checkbox" /> Invert Y</label>
               <label class="check"><input id="invZ" type="checkbox" /> Invert Z</label>
+              <label class="check"><input id="invLean" type="checkbox" /> Invert lean</label>
             </div>
             <label class="select">
               <span>Tracking processor</span>
@@ -79,7 +86,7 @@
                 <option value="CPU">CPU (compatible)</option>
               </select>
             </label>
-            <p class="muted small">If the head moves the wrong way, try Invert X/Y/Z.</p>
+            <p class="muted small">If the head moves the wrong way, try Invert X/Y/Z. If body lean slides the opposite way, use Invert lean.</p>
           </details>
         </section>
 

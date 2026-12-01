@@ -1,6 +1,6 @@
 {
   "name": "litetuber",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Lightweight VRM VTuber app for browser/OBS",
   "scripts": {
     "dev": "vite",

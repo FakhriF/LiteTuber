@@ -1,3 +1,5 @@
+import { clampLean } from "./lean.js";
+
 // Live pose relay between the control panel and the OBS browser source.
 //
 // OBS opens its own renderer with its own camera (or none), so it cannot see
@@ -80,9 +82,10 @@ export class PoseSync {
       if (this.role !== "viewer" || msg.t !== "pose") return;
       const w = msg.w && typeof msg.w === "object" ? msg.w : null;
       const head = Array.isArray(msg.head) && msg.head.length === 4 ? msg.head : null;
+      const lean = Number.isFinite(msg.lean) ? clampLean(msg.lean) : 0;
       if (!w && !head) return;
       this.lastPoseAt = performance.now();
-      this.onPose?.({ w, head });
+      this.onPose?.({ w, head, lean });
     });
 
     const lost = () => {
@@ -115,7 +118,7 @@ export class PoseSync {
 
   // Panel side: throttled, fire-and-forget. A slow socket must never block the
   // render loop, so messages are dropped instead of queued.
-  send(weights, headArray) {
+  send(weights, headArray, lean = 0) {
     if (this.role !== "panel" || !this.connected) return;
     const now = performance.now();
     if (now - this.lastSend < SEND_INTERVAL) return;
@@ -123,7 +126,8 @@ export class PoseSync {
     this.lastSend = now;
     let payload;
     try {
-      payload = JSON.stringify({ t: "pose", w: weights, head: headArray });
+      const leanOut = Math.round(clampLean(lean) * 1000) / 1000;
+      payload = JSON.stringify({ t: "pose", w: weights, head: headArray, lean: leanOut });
     } catch {
       return;
     }

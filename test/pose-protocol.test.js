@@ -30,4 +30,16 @@ describe("normalizePoseMessage", () => {
     expect(pose).not.toBeNull();
     expect(pose.head).toEqual([0, 0, 0, 1]);
   });
+
+  it("keeps and rounds body lean", () => {
+    const pose = normalizePoseMessage({ t: "pose", w: {}, lean: 0.123456 });
+    expect(pose.lean).toBe(0.1235);
+  });
+
+  it("clamps lean and rejects non-finite values", () => {
+    expect(normalizePoseMessage({ t: "pose", w: {}, lean: 99 }).lean).toBe(0.25);
+    expect(normalizePoseMessage({ t: "pose", w: {}, lean: -99 }).lean).toBe(-0.25);
+    expect(normalizePoseMessage({ t: "pose", w: {}, lean: NaN })).toBeNull();
+    expect(normalizePoseMessage({ t: "pose", w: {}, lean: "0.2" })).toBeNull();
+  });
 });

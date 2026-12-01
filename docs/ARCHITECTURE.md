@@ -28,7 +28,7 @@ breaking the OBS flow.
             ▼                            ▼
    ┌──────────────────────────────────────────────┐
    │ face.js / MicMouth                           │
-   │ → VRM expressions, head turn, calibration    │
+   │ → VRM expressions, head turn, lean, calibration    │
    └──────────────────────┬───────────────────────┘
                           ▼
    ┌──────────────────────────────────────────────┐
@@ -94,7 +94,7 @@ the port is bound successfully; if the port is already in use, the app reuses th
   `JSON.stringify` on every poll. Do not add faster polling as a substitute for versioning.
 - File writes are always atomic (`.part` for avatar uploads, `.tmp` for state/background, then
   `rename`). Never write directly to `avatar.vrm`, `state.json`, or `background.json`.
-- Live pose does **not** go through state/polling. The panel sends `{w, head}` to `/ws/pose` at about
+- Live pose does **not** go through state/polling. The panel sends `{w, head, lean}` to `/ws/pose` at about
   33 Hz, and the server only forwards it to `?ui=0` viewers. Do not write pose to `data/`; it is
   session data, not a setting.
 - The server sends `{t:"status", viewers}` to the panel whenever a viewer joins or leaves. The panel

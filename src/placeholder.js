@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { applyWorldDelta } from "./avatar.js";
+import { clampLean } from "./lean.js";
 
 const SKIN = 0xf2d2c0;
 const HAIR = 0x3c3550;
@@ -92,6 +93,7 @@ export class PlaceholderAvatar {
     this.head.add(this.mouth);
 
     this.blink = 0;
+    this.lean = 0;
     this.root.traverse((o) => {
       o.frustumCulled = false;
     });
@@ -111,10 +113,14 @@ export class PlaceholderAvatar {
     this.setExpressions({});
   }
 
+  setLean(value) {
+    this.lean = clampLean(value);
+  }
+
   pose(t, headDelta) {
     const sway = Math.sin(t * 0.41);
     this.root.rotation.y = sway * 0.02;
-    this.root.position.x = sway * 0.006;
+    this.root.position.x = sway * 0.006 + this.lean;
     if (headDelta) {
       applyWorldDelta(this.head, this.headRestLocal, headDelta);
     } else {

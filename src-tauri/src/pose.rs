@@ -3,6 +3,8 @@
 
 use serde_json::{json, Map, Value};
 
+pub const LEAN_LIMIT: f64 = 0.25;
+
 pub const POSE_KEYS: [&str; 17] = [
     "blink",
     "blinkLeft",
@@ -62,11 +64,23 @@ pub fn normalize(raw: &Value) -> Option<Value> {
         }
     };
 
-    if out.is_empty() && head.is_null() {
+    let lean = match raw.get("lean") {
+        None => Value::Null,
+        Some(value) => {
+            let number = value.as_f64()?;
+            if !number.is_finite() {
+                return None;
+            }
+            let clamped = number.max(-LEAN_LIMIT).min(LEAN_LIMIT);
+            json!((clamped * 10_000.0).round() / 10_000.0)
+        }
+    };
+
+    if out.is_empty() && head.is_null() && lean.is_null() {
         return None;
     }
 
-    Some(json!({ "t": "pose", "w": out, "head": head }))
+    Some(json!({ "t": "pose", "w": out, "head": head, "lean": lean }))
 }
 
 #[cfg(test)]
@@ -100,5 +114,19 @@ mod tests {
     fn drops_unknown_keys() {
         let pose = normalize(&json!({"t":"pose","w":{"aa":0.5,"evil":9}})).unwrap();
         assert!(pose["w"].get("evil").is_none());
+    }
+
+    #[test]
+    fn keeps_and_clamps_lean() {
+        let pose = normalize(&json!({"t":"pose","w":{},"lean":0.123456})).unwrap();
+        assert_eq!(pose["lean"], json!(0.1235));
+        let posed = normalize(&json!({"t":"pose","w":{},"lean":99})).unwrap();
+        assert_eq!(posed["lean"], json!(0.25));
+    }
+
+    #[test]
+    fn rejects_bad_lean() {
+        assert!(normalize(&json!({"t":"pose","w":{},"lean":null})).is_none());
+        assert!(normalize(&json!({"t":"pose","w":{},"lean":"0.2"})).is_none());
     }
 }

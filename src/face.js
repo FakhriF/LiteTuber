@@ -3,6 +3,7 @@ import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 import FaceWorker from "./face-worker.js?worker";
 import { vrmExpressions } from "./expressions.js";
 import { trackSizeFor } from "./track-scale.js";
+import { leanFromDelta, translationX } from "./lean.js";
 
 const WASM_PATH = "/wasm";
 const MODEL_PATH = "/models/face_landmarker.task";
@@ -24,6 +25,8 @@ export class FaceTracker {
     this.blend = new Map();
     this.rawQuat = new THREE.Quaternion();
     this.neutral = new THREE.Quaternion();
+    this.rawLeanX = 0;
+    this.neutralLeanX = 0;
     this.calibrated = false;
     this.expressions = {};
     this.headQuat = new THREE.Quaternion();
@@ -146,6 +149,20 @@ export class FaceTracker {
     }
   }
 
+  // Both the worker and the main-thread path hand us the same 4x4 matrix. Keep
+  // the translation here so a later sensitivity change still uses raw data.
+  readMatrix(data) {
+    if (!data || data.length < 16) return;
+    _m.fromArray(data);
+    this.rawQuat.setFromRotationMatrix(_m);
+    this.rawLeanX = translationX(_m.elements);
+    if (!this.calibrated) {
+      this.neutral.copy(this.rawQuat);
+      this.neutralLeanX = this.rawLeanX;
+      this.calibrated = true;
+    }
+  }
+
   onWorkerMessage(e) {
     const msg = e.data;
     if (msg.type !== "result") return;
@@ -167,14 +184,7 @@ export class FaceTracker {
     }
     this.confidence = conf;
 
-    if (msg.matrix) {
-      _m.fromArray(msg.matrix);
-      this.rawQuat.setFromRotationMatrix(_m);
-      if (!this.calibrated) {
-        this.neutral.copy(this.rawQuat);
-        this.calibrated = true;
-      }
-    }
+    if (msg.matrix) this.readMatrix(msg.matrix);
   }
 
   // What MediaPipe actually looks at. Downscaling happens on the CPU/GPU
@@ -295,6 +305,7 @@ export class FaceTracker {
   calibrate() {
     if (!this.hasFace) return false;
     this.neutral.copy(this.rawQuat);
+    this.neutralLeanX = this.rawLeanX;
     this.calibrated = true;
     return true;
   }
@@ -342,12 +353,7 @@ export class FaceTracker {
     this.confidence = conf;
 
     if (result.facialTransformationMatrixes?.length) {
-      _m.fromArray(result.facialTransformationMatrixes[0].data);
-      this.rawQuat.setFromRotationMatrix(_m);
-      if (!this.calibrated) {
-        this.neutral.copy(this.rawQuat);
-        this.calibrated = true;
-      }
+      this.readMatrix(result.facialTransformationMatrixes[0].data);
     }
 
     return this.expressions;
@@ -376,6 +382,11 @@ export class FaceTracker {
     return out;
   }
 
+  // Scene-unit offset for horizontal body follow. Zero at the calibrated pose.
+  getLeanX(sens, mirror, invert) {
+    return leanFromDelta(this.rawLeanX - this.neutralLeanX, sens, mirror, invert);
+  }
+
   resetModel() {
     this.busy = false;
     this.frameId = 0;
@@ -398,6 +409,8 @@ export class FaceTracker {
       this.landmarker = null;
       this.hasFace = false;
       this.calibrated = false;
+      this.rawLeanX = 0;
+      this.neutralLeanX = 0;
     }
   }
 }

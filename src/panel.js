@@ -73,6 +73,10 @@ export function createPanel({ $, settings, quality, S, api, face, mic }) {
     $("smooth").value = settings.smooth;
     $("smoothOut").textContent = settings.smooth.toFixed(2);
     $("mirror").checked = settings.mirror;
+    $("useLean").checked = settings.useLean;
+    $("leanSens").value = settings.leanSens;
+    $("leanSensOut").textContent = Number(settings.leanSens).toFixed(2);
+    $("invLean").checked = settings.invertLean;
     $("invX").checked = settings.invertX;
     $("invY").checked = settings.invertY;
     $("invZ").checked = settings.invertZ;
@@ -244,6 +248,19 @@ export function createPanel({ $, settings, quality, S, api, face, mic }) {
   });
   $("mirror").addEventListener("change", (e) => {
     settings.mirror = e.target.checked;
+    commit();
+  });
+  $("useLean").addEventListener("change", (e) => {
+    settings.useLean = e.target.checked;
+    commit();
+  });
+  $("leanSens").addEventListener("input", (e) => {
+    settings.leanSens = Number(e.target.value);
+    $("leanSensOut").textContent = settings.leanSens.toFixed(2);
+    commit();
+  });
+  $("invLean").addEventListener("change", (e) => {
+    settings.invertLean = e.target.checked;
     commit();
   });
   for (const axis of ["x", "y", "z"]) {
