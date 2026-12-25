@@ -14,7 +14,7 @@ account is needed to download.
 1. Open **Releases** and pick the latest version.
 2. Download the `*-setup.exe` file from **Assets**.
 3. Run the installer. If SmartScreen shows up, choose **More info** then **Run anyway**. This build is
-   not signed.
+   not Authenticode-signed.
 4. Open **LiteTuber** from the Start Menu.
 5. In OBS, add a **Browser Source** with the URL `http://127.0.0.1:8770/?ui=0` and size
    `1920×1080`.
@@ -25,6 +25,13 @@ displays the output. App data is stored in `%APPDATA%\app.litetuber.desktop\`.
 Since v0.3.0 there is also a build without an installer: download `*-portable.zip`, extract it, and
 run `LiteTuber.exe`. Data still goes to `%APPDATA%`, so settings, avatars, and profiles are not lost
 when the ZIP folder moves. Requires the WebView2 Runtime; Windows 10/11 usually has it already.
+
+Since v0.8.0 the desktop app checks GitHub Releases for a newer version a couple of seconds after it
+opens. When one exists, a small notice appears above the panel tabs; click **Install** to download
+the signed update and restart into the new version. The **Display → Updates** section has the same
+check and a **Check for updates** button. Only the desktop app checks, never the OBS viewer or
+browser mode. Updating from the portable ZIP installs the regular per-user app under
+`%LOCALAPPDATA%\LiteTuber`; data in `%APPDATA%\app.litetuber.desktop\` stays.
 
 To try a build that has not been released yet, download an Actions artifact from the **Actions** tab
 (GitHub login required). The installer artifact is `litetuber-nsis`, the portable one is
@@ -72,6 +79,9 @@ After an update, right-click the OBS source and choose **Refresh**. The URL does
   processor or a low tracking rate, the camera frame is scaled to 480×360 before the face model reads
   it. The rendered avatar keeps its full resolution.
 - Camera and mic recovery after a device disconnects or changes.
+- In-app update check (0.8.0): the desktop app checks GitHub Releases for a newer version after
+  launch and shows a notice with an **Install** button when one exists. The downloaded installer is
+  signature-checked before it is installed; browser mode has no updater.
 - Settings presets: save a combination of framing, quality, face-follow, and background under a name.
 - Full profiles: save the avatar, background image, and settings together, then switch profiles
   without uploading again.

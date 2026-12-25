@@ -26,6 +26,12 @@
         <button id="hideBtn" class="icon" title="Hide panel (H)">–</button>
       </header>
 
+      <div id="updateBar" class="update-bar" hidden>
+        <span id="updateBarText"></span>
+        <button id="updateBarBtn" type="button" class="primary" hidden>Install</button>
+        <button id="updateBarClose" type="button" class="icon" title="Dismiss update notice" aria-label="Dismiss update notice" hidden>✕</button>
+      </div>
+
       <nav class="tabs" role="tablist" aria-label="Settings categories">
         <button type="button" data-tab="avatar" class="on">Avatar</button>
         <button type="button" data-tab="face">Face</button>
@@ -235,6 +241,15 @@
             <input id="presetFile" type="file" accept="application/json,.json" hidden />
           </div>
           <p class="muted small">A preset saves framing, zoom, exposure, sensitivity, smoothing, mirror, mouth source, mic gain, FPS, render scale, tracking rate, and background choice. Image and avatar files are not included. Export/import moves presets to another browser or PC.</p>
+        </section>
+
+        <section data-tab="display">
+          <h3>Updates</h3>
+          <p id="updateStatus" class="muted small">Automatic updates are available in the LiteTuber desktop app for Windows.</p>
+          <div class="row" style="margin-top: 9px">
+            <button id="updateCheck" type="button" class="grow" hidden>Check for updates</button>
+            <button id="updateInstall" type="button" class="primary grow" hidden>Install update</button>
+          </div>
         </section>
 
       </div>

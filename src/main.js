@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { isTauri } from "@tauri-apps/api/core";
 import { PlaceholderAvatar } from "./placeholder.js";
 import { FaceTracker } from "./face.js";
 import { MicMouth } from "./audio.js";
@@ -12,6 +13,7 @@ import { createServerSync } from "./server-sync.js";
 import { createMedia } from "./media.js";
 import { createPanel } from "./panel.js";
 import { createLoop } from "./loop.js";
+import { createUpdater } from "./updater.js";
 
 $("version").textContent = `v${__APP_VERSION__}`;
 
@@ -164,6 +166,13 @@ const poseSync = new PoseSync(viewer ? "viewer" : "panel", {
   },
 });
 
+const updater = createUpdater({
+  $,
+  enabled: isTauri() && !viewer,
+  version: __APP_VERSION__,
+  toast: ui.toast,
+});
+
 const loop = createLoop({
   $,
   settings,
@@ -253,6 +262,8 @@ window.__litetuber = {
   get remotePose() {
     return S.remotePose;
   },
+  updater,
 };
 
 boot();
+updater.start();

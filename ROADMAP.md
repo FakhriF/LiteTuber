@@ -42,17 +42,21 @@ on bug reports and user needs.
   the translation already present in the MediaPipe face matrix. Sensitivity and an invert option live
   in the Face tab; the offset is capped at 0.25 scene units and relayed to OBS with the rest of the
   pose. No extra tracking model.
+- In-app update check (0.8.0). The Windows desktop app reads `latest.json` from GitHub Releases a
+  couple of seconds after launch. If it names a newer version, a notice appears above the panel tabs
+  with an **Install** button; the Display tab can also check manually. Downloads must match the
+  updater public key before the installer runs. Browser mode and OBS viewers never check. Installing
+  from the portable ZIP moves to the regular per-user app and keeps `%APPDATA%` data.
 
 ## Later
 
-- **MSIX and the Microsoft Store.** The cheapest way to remove SmartScreen, because the Store
-  re-signs the package.
+- **MSIX and the Microsoft Store.** Removes SmartScreen warnings because the Store re-signs the
+  package. Not needed for auto-update; the updater uses its own signature instead.
 - **Hotkeys/Stream Deck.** Deferred until there is a real need. Local shortcuts only work while
   the LiteTuber window has focus; a Stream Deck trigger would need a token-protected local HTTP
   endpoint in both servers.
 - **True portable mode.** Keep data beside the `.exe` instead of `%APPDATA%`. Bigger change and
   needs Windows testing.
-- **Auto-update.** Needs a signed installer first.
 - **Hand tracking.** Deferred until full-body framing is actually needed; the cost is an extra model,
   finger bones that VRM files may not have, and higher latency.
 

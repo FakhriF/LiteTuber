@@ -36,13 +36,31 @@ jobs:
       - name: Test Rust server
         run: cargo test --manifest-path src-tauri/Cargo.toml
 
+      - name: Prepare updater signing
+        id: updater
+        shell: pwsh
+        env:
+          SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if ($env:SIGNING_KEY) {
+            '{"bundle":{"createUpdaterArtifacts":true}}' | Set-Content -Path "$env:RUNNER_TEMP\updater.conf.json" -Encoding ascii
+            "args=--bundles nsis --config $env:RUNNER_TEMP\updater.conf.json" >> $env:GITHUB_OUTPUT
+          } else {
+            "args=--bundles nsis" >> $env:GITHUB_OUTPUT
+            Write-Warning "TAURI_SIGNING_PRIVATE_KEY secret is not set; building without updater artifacts and latest.json."
+          }
+
       - name: Build Tauri installer
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tauriScript: npm run tauri
-          args: --bundles nsis
+          args: ${{ steps.updater.outputs.args }}
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
           releaseName: ${{ startsWith(github.ref, 'refs/tags/v') && format('LiteTuber {0}', github.ref_name) || '' }}
           releaseBody: |
@@ -51,7 +69,8 @@ jobs:
             - Download the `*-setup.exe` file from Assets.
             - Run the installer, then open **LiteTuber** from the Start Menu.
             - The build without an installer is `*-portable.zip`: extract it, then run `LiteTuber.exe`.
-            - This build is not signed, so SmartScreen may appear: **More info -> Run anyway**.
+            - The installer is not Authenticode-signed, so SmartScreen may appear: **More info -> Run anyway**.
+            - Starting with 0.8.0, LiteTuber checks for updates on launch and shows an **Install** notice when a newer release exists.
             - In OBS, add a Browser Source with the URL `http://127.0.0.1:8770/?ui=0`.
 
             Full guide: https://github.com/FakhriF/LiteTuber/blob/main/docs/PANDUAN.md
@@ -84,7 +103,7 @@ jobs:
           OBS Browser Source: http://127.0.0.1:8770/?ui=0
           Guide: https://github.com/FakhriF/LiteTuber/blob/main/docs/PANDUAN.md
 
-          This build is not signed. If SmartScreen appears, choose
+          This build is not Authenticode-signed. If SmartScreen appears, choose
           More info -> Run anyway.
 
           Requires the WebView2 Runtime. Windows 10/11 usually has it already.

@@ -11,8 +11,9 @@ breaking the OBS flow.
    exactly: `http://127.0.0.1:8770/`.
 3. **The local server is the source of truth.** Settings, avatars, and backgrounds are stored in
    `data/`, not only in the browser. This is what keeps the panel and OBS in sync automatically.
-4. **No data leaves the machine.** The server binds only to `127.0.0.1` and rejects foreign
-   Host/Origin headers.
+4. **No user data leaves the machine.** The server binds only to `127.0.0.1` and rejects foreign
+   Host/Origin headers. The only outbound request is the desktop updater checking GitHub Releases
+   for a newer version; camera, mic, avatar, and settings data are never sent.
 
 ## Data flow
 
@@ -55,6 +56,7 @@ breaking the OBS flow.
 | `src/face-worker.js` | Classic worker entry: init MediaPipe, inference per `ImageBitmap` |
 | `src/pose-sync.js` | WebSocket relay client panel → OBS, reconnect with backoff |
 | `src/pose-protocol.js` | Validate and normalize pose messages, used by client and server |
+| `src/updater.js` | Desktop update check, notice banner, download progress, and Updates section |
 | `src/audio.js` | Mic analysis, `vowelWeights`, mouth smoothing |
 | `src/store.js` | Settings defaults, localStorage, IndexedDB cache |
 | `src/vrm.js` | Validate GLB/VRM headers, used by client and server |
@@ -142,6 +144,26 @@ two quick saves cannot overwrite each other.
 Known limits: last-write-wins if two clients write settings at the same time, and three cache layers
 (localStorage, IndexedDB, `data/`). That is enough for one panel + one OBS.
 
+## Updates (desktop)
+
+- `tauri-plugin-updater` and `tauri-plugin-process` are initialized in `src-tauri/src/lib.rs`.
+- `src-tauri/capabilities/default.json` adds `updater:default` and `process:allow-restart` next to
+  `core:default`, scoped to the remote `127.0.0.1:8770` / `localhost:8770` panel origin.
+- `src-tauri/tauri.conf.json` pins `plugins.updater.pubkey`, `requireSignedVersion: true`, the
+  endpoint `https://github.com/FakhriF/LiteTuber/releases/latest/download/latest.json`, and
+  `windows.installMode: "passive"`.
+- The browser build has no updater backend. `src/main.js` enables it only when `isTauri()` is true
+  and the `?ui=0` viewer flag is absent. `src/updater.js` keeps the state machine DOM-light so it is
+  unit tested with a fake update API.
+- `latest.json` and `*.exe.sig` are produced by `tauri-action` only when the
+  `TAURI_SIGNING_PRIVATE_KEY` secret exists in CI. The updater checks the minisign signature over
+  the installer and requires the signed version in the trusted comment to match the manifest's
+  `version`.
+- On Windows the updater runs the NSIS installer in passive mode with `/UPDATE` and restart, then
+  exits the running app; the installer opens the new version. `%APPDATA%` data is untouched.
+- The portable ZIP contains the same binary. Installing an update writes the regular per-user app
+  under `%LOCALAPPDATA%\LiteTuber` and leaves `%APPDATA%` data in place.
+
 ## Build and tests
 
 ```bash
@@ -162,5 +184,7 @@ cargo test --manifest-path src-tauri/Cargo.toml   # Rust server + pose + VRM
 - **Tauri:** the Rust server serves the embedded `dist/` with identical endpoints and URL; data lives
   in `%APPDATA%\app.litetuber.desktop\`. The Windows installer is built on Windows/Windows CI. Details
   in [DESKTOP.md](DESKTOP.md).
-- **Microsoft Store:** the MSIX path (free signing by Microsoft). EXE/MSI needs its own certificate.
+- **Microsoft Store:** the MSIX path (free signing by Microsoft). EXE/MSI needs its own
+  Authenticode certificate. Auto-updates do not need MSIX; they use the Tauri updater and the
+  updater signing secret in CI.
 - Do not bundle sample avatars without a clear VRM license.

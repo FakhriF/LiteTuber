@@ -82,10 +82,27 @@ on the server, so there is no need to upload it again.
 | **Avatar** | Choose/change the avatar, remove the saved avatar (the `✕` button). |
 | **Face** | Start the camera, calibrate, sensitivity, smoothing, mirror, body lean (on/off, sensitivity, invert), invert X/Y/Z, tracking processor (GPU/CPU), and on/off for features (head, eyes, blink, expressions, idle, hair physics). |
 | **Mouth** | Start the mic, mouth movement source, mic sensitivity, mic level, mouth movement test, auto blink. |
-| **Display** | Background (transparent/green/blue/image), framing, zoom, exposure, FPS cap, render quality, auto quality, tracking rate, profiles, presets, and the **Copy URL for OBS** button. |
+| **Display** | Background (transparent/green/blue/image), framing, zoom, exposure, FPS cap, render quality, auto quality, tracking rate, profiles, presets, **Updates**, and the **Copy URL for OBS** button. |
 
 The `–` button in the top right hides the panel; press `H` to bring it back. The status bar at the
 bottom of the panel shows camera, face, mic, and the version of the app you are running.
+
+### In-app updates (desktop app, since 0.8.0)
+
+The Windows desktop app checks GitHub Releases for a newer version about 2.5 seconds after it opens.
+When a newer version exists, a notice appears above the panel tabs with the new version number and
+an **Install** button. Click **Install** to download the update and let LiteTuber restart into the
+new version. The same check and install buttons are in **Display → Updates**.
+
+- The update installer must carry a valid signature from LiteTuber's update key before it runs.
+- Only the desktop app checks. Browser mode and the OBS viewer (`?ui=0`) never contact GitHub.
+- If the automatic check fails at startup (for example when offline), no notice appears. Open
+  **Display → Updates** and click **Check for updates** to try again.
+- Versions 0.7.0 and older do not have this feature. Install 0.8.0 manually from Releases once; after
+  that, newer releases can arrive through the notice.
+- If you run the portable ZIP, **Install** replaces it with the regular per-user app under
+  `%LOCALAPPDATA%\LiteTuber`. Your settings, avatars, and presets stay in `%APPDATA%` and are kept.
+- After the update, right-click the OBS Browser Source and choose **Refresh** once.
 
 ### Full profiles
 
@@ -256,9 +273,17 @@ uses the existing server so OBS is not disconnected.
 That is **Auto quality**: resolution and tracking rate drop when FPS falls, then rise again once it
 recovers. Turn it off in the Display tab if you want fixed values.
 
+**No update notice appears / "Could not check for updates"**
+The desktop app checks once a few seconds after it opens, and a failed automatic check shows no
+notice. Open **Display → Updates** and click **Check for updates** to try again. This can happen when
+offline, when GitHub is unreachable, or when the latest release has no `latest.json` yet. Browser
+mode and the OBS viewer have no updater; the section only shows a note there. Versions 0.7.0 and
+older cannot auto-update.
+
 **Windows SmartScreen appears during install**
-Installers from CI are not signed. Choose **More info → Run anyway** if you trust the build source.
-This goes away later with a certificate or a Microsoft Store release.
+Installers from CI are not Authenticode-signed. Choose **More info → Run anyway** if you trust the
+build source. This goes away later with a certificate or a Microsoft Store release. In-app updates
+are still checked against LiteTuber's update signature before they are installed.
 
 **Tracking feels heavy**
 Set the FPS cap to `30`, framing to **Head & shoulders**, and leave auto quality on. If the GPU has

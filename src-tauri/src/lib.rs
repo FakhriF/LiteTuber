@@ -6,6 +6,10 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
 pub fn run() {
     tauri::Builder::default()
+        // Update checks use the signed release manifest on GitHub Releases.
+        // The browser build keeps running without these desktop plugins.
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .setup(|app| {
             // Runtime data belongs next to the installed app's data, not in the
             // repository's data/ folder.
