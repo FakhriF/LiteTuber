@@ -1,6 +1,6 @@
 import { Quaternion } from "three";
 import { KEYS, MOUTH_KEYS, EYE_SET, EXPR_SET, BLINK_SET } from "./pose-keys.js";
-import { clampLean } from "./lean.js";
+import { clampLean, createLeanFollower } from "./lean.js";
 
 // The render loop: sampling tracking, smoothing, applying the pose to the
 // avatar, drawing, and the once-per-frame status text.
@@ -9,6 +9,7 @@ export function createLoop({ $, settings, quality, S, api, face, mic, poseSync, 
 
   let blinkTimer = 2 + Math.random() * 2.5;
   let blinkT = -1;
+  const leanFollower = createLeanFollower(S.smoothLean);
 
   // The mic meter is cosmetic; repainting it every frame forces a style recalc
   // for no visible gain.
@@ -139,7 +140,7 @@ export function createLoop({ $, settings, quality, S, api, face, mic, poseSync, 
       if (Array.isArray(head) && head.every((n) => Number.isFinite(n))) {
         S.smoothHead.fromArray(head);
       }
-      S.smoothLean = clampLean(S.remotePose.lean);
+      S.smoothLean = leanFollower.reset(clampLean(S.remotePose.lean));
     } else {
       const attack = 1 - Math.exp(-dt / 0.045);
       const release = 1 - Math.exp(-dt / 0.11);
@@ -154,13 +155,13 @@ export function createLoop({ $, settings, quality, S, api, face, mic, poseSync, 
       if (faceActive) S.smoothHead.slerp(S.targetHead, headK);
       else S.smoothHead.slerp(identity, headK * 0.35);
 
-      // The panel already smoothed the lean, so the viewer must not do it again.
+      // The panel owns the lean follow curve, so the viewer only mirrors the
+      // value it receives. Lean follows the face even when head rotation is off.
       const leanTarget =
-        settings.useLean && faceActive
+        settings.useLean && faceSeen
           ? face.getLeanX(settings.leanSens, settings.mirror, settings.invertLean)
           : 0;
-      const leanK = 1 - Math.exp(-dt / (0.08 + settings.smooth * 0.35));
-      S.smoothLean += (leanTarget - S.smoothLean) * leanK;
+      S.smoothLean = leanFollower.step(leanTarget, dt, settings.smooth);
     }
 
     if (!viewer) poseSync.send(S.smoothW, S.smoothHead.toArray(S.headOut, 0), S.smoothLean);

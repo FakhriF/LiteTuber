@@ -54,6 +54,7 @@ breaking the OBS flow.
 | `src/face.js` | Tracking orchestration: choose worker/main thread, calibration, conversion to VRM |
 | `src/expressions.js` | Convert blendshapes to VRM expressions, including per-eye blink (pure, testable) |
 | `src/face-worker.js` | Classic worker entry: init MediaPipe, inference per `ImageBitmap` |
+| `src/lean.js` | Body lean curve (dead zone + soft limit) and damped, speed-limited follower |
 | `src/pose-sync.js` | WebSocket relay client panel → OBS, reconnect with backoff |
 | `src/pose-protocol.js` | Validate and normalize pose messages, used by client and server |
 | `src/updater.js` | Desktop update check, notice banner, download progress, and Updates section |

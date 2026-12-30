@@ -161,8 +161,10 @@ change.
 
 ## 5. Release status
 
-The current stable version is **0.8.0**. The installer and portable ZIP are on the
-[Releases](https://github.com/FakhriF/LiteTuber/releases) page. Version 0.8.0 adds in-app updates:
+The current stable version is **0.8.1**. The installer and portable ZIP are on the
+[Releases](https://github.com/FakhriF/LiteTuber/releases) page. Version 0.8.1 smooths left/right body
+follow: small tracker noise around neutral is ignored, movement eases toward a soft limit instead of
+snapping to the edge, and the follow glides with a speed limit. Version 0.8.0 added in-app updates:
 the desktop app checks GitHub Releases for a newer version after launch and offers to install it
 from a banner. Version 0.7.0 added left/right body follow: with **Follow left/right** on, the avatar
 slides with you using the translation already present in the face matrix. Version 0.6.0 refreshed
@@ -177,7 +179,7 @@ Available:
 - portable ZIP without an installer, data stays in `%APPDATA%` (since 0.3.0),
 - the app and all documentation in English (since 0.5.0),
 - refreshed panel theme and a handle to reopen the hidden panel (since 0.6.0),
-- left/right body follow, with sensitivity and invert (since 0.7.0),
+- left/right body follow, with sensitivity and invert (since 0.7.0), smoothed in 0.8.1,
 - in-app update check and install (since 0.8.0),
 - desktop builds from source,
 - a GitHub Actions workflow that builds the installer and portable ZIP from a `v*` tag,
@@ -252,10 +254,12 @@ Adjust **Exposure** in the Display tab.
 Try **Invert X/Y/Z** under Advanced in the Face tab. For a camera that looks like a mirror, leave
 **Mirror** on.
 
-**Body lean slides the wrong way or too far**
+**Body lean slides the wrong way, too fast, or not smoothly enough**
 Turn **Follow left/right (body lean)** off, or enable **Invert lean** under Advanced. Lower **Lean
-sensitivity** if small movements push the avatar too far. Press **Calibrate** while sitting centred to
-set the neutral position. Lean is capped at 0.25 scene units so the avatar stays in frame.
+sensitivity** if small movements push the avatar too far, and raise **Smoothing** to make the follow
+calmer (it controls lean as well as the head). Press **Calibrate** while sitting centred to set the
+neutral position. Since 0.8.1 the response eases off toward the edge instead of stopping at a hard
+wall; it can approach but never pass 0.25 scene units, so the avatar stays in frame.
 
 **The panel is in the OBS recording**
 Use the `http://127.0.0.1:8770/?ui=0` URL, not the panel URL.

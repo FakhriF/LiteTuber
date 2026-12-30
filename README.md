@@ -70,7 +70,9 @@ After an update, right-click the OBS source and choose **Refresh**. The URL does
 - VRM 0.x and 1.0 avatars, loaded by drag and drop or the file picker.
 - Head, blink, expression, and eye direction tracking.
 - Optional left/right body follow: the VRM slides with you using the translation already present in
-  the face matrix. Adjustable sensitivity, mirrored like a selfie, no extra tracking model.
+  the face matrix. The follow is eased and speed-limited, ignores small jitter around the calibrated
+  centre, and softens near the edge instead of hitting a hard stop. Adjustable sensitivity, mirrored
+  like a selfie, no extra tracking model.
 - Mouth movement from the camera, the mic, or both.
 - Transparent, green, blue, or image background.
 - Head-and-shoulders, half-body, or full-body framing.

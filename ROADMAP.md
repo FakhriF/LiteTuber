@@ -47,6 +47,10 @@ on bug reports and user needs.
   with an **Install** button; the Display tab can also check manually. Downloads must match the
   updater public key before the installer runs. Browser mode and OBS viewers never check. Installing
   from the portable ZIP moves to the regular per-user app and keeps `%APPDATA%` data.
+- Body lean smoothing (0.8.1). Left/right follow ignores small tracker noise around neutral, eases
+  toward a soft limit instead of snapping to the 0.25 wall, and uses a critically damped follower
+  with a speed cap. The existing **Smoothing** slider now controls how quickly lean catches up, and
+  lean still works when head rotation is turned off.
 
 ## Later
 
